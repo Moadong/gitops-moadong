@@ -25,15 +25,13 @@ grafana:
       argocd.argoproj.io/sync-options: Prune=false,Delete=false
       helm.sh/resource-policy: keep
   service:
-    nodePort: 30090
-    type: NodePort
+    type: ClusterIP
     annotations:
       tailscale.com/expose: "true"
       tailscale.com/hostname: grafana
 prometheus:
   service:
-    type: NodePort
-    nodePort: 30091
+    type: ClusterIP
     port: 80
     targetPort: 9090
     annotations:
