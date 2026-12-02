@@ -21,6 +21,9 @@ grafana:
     size: 5Gi
     storageClassName: longhorn
     type: pvc
+    annotations:
+      argocd.argoproj.io/sync-options: Prune=false,Delete=false
+      helm.sh/resource-policy: keep
   service:
     nodePort: 30090
     type: NodePort
