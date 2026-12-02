@@ -40,6 +40,9 @@ prometheus:
     serviceMonitorSelectorNilUsesHelmValues: false
     serviceMonitorSelector: {}
     serviceMonitorNamespaceSelector: {}
+    retention: 60d
+    retentionSize: 22GB
+    walCompression: true
     storageSpec:
       volumeClaimTemplate:
         spec:
