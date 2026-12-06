@@ -11,7 +11,7 @@ spec:
         - "*.zepelown.shop"
       secretName: zepelown-shop-tls-secret
   rules:
-    - host: zepelown.shop
+    - host: "*.zepelown.shop"
       http:
         paths:
           - path: /
