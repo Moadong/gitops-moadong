@@ -6,6 +6,7 @@ resources:
 - ../base
 - issuer-prod.yaml
 - middleware-block-swagger.yaml
+- pdb.yaml
 - tailscale-ingress.yaml
 
 patches:
