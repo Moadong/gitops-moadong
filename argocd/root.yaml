@@ -7,6 +7,15 @@ metadata:
     - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
+  ignoreDifferences:
+    - group: argoproj.io
+      kind: Application
+      namespace: argocd
+      jqPathExpressions:
+        - >-
+          .metadata.finalizers[]? |
+          select(. == "pre-delete-finalizer.argocd.argoproj.io" or
+                 . == "pre-delete-finalizer.argocd.argoproj.io/cleanup")
   source:
     repoURL: https://github.com/Moadong/gitops-moadong.git
     targetRevision: HEAD
