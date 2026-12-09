@@ -21,7 +21,7 @@ defaultSettings:
 
 persistence:
   defaultClass: true
-  defaultClassReplicaCount: 2
+  defaultClassReplicaCount: 3
 
 metrics:
   serviceMonitor:
