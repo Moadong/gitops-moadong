@@ -1,5 +1,22 @@
 alertmanager:
+  config:
+    route:
+      routes:
+        - receiver: healthchecks
+          matchers:
+            - alertname = "Watchdog"
+          group_interval: 1m
+          repeat_interval: 3m
+          continue: false
+    receivers:
+      - name: 'null'
+      - name: healthchecks
+        webhook_configs:
+          - url_file: /etc/alertmanager/secrets/healthchecks/ping-url
+            send_resolved: false
   alertmanagerSpec:
+    secrets:
+      - healthchecks
     storage:
       volumeClaimTemplate:
         spec:
