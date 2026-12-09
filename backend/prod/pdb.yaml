@@ -6,6 +6,7 @@ metadata:
     app: moadong
 spec:
   minAvailable: 50%
+  unhealthyPodEvictionPolicy: AlwaysAllow
   selector:
     matchLabels:
       app: moadong
