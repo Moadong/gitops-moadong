@@ -4,5 +4,6 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+  - middleware-request-id.yaml
   - infisical-secret.yml
   - servicemonitor.yaml
