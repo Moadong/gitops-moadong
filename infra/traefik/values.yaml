@@ -1,5 +1,15 @@
 deployment:
   kind: DaemonSet
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 1
+    maxSurge: 0
+experimental:
+  plugins:
+    requestid:
+      moduleName: github.com/mdklapwijk/traefik-plugin-request-id
+      version: v0.1.1
 nodeSelector:
   moadong.com/ingress: "true"
 ports:
