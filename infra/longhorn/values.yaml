@@ -6,8 +6,7 @@ preUpgradeChecker:
 
 service:
   ui:
-    type: NodePort
-    nodePort: 30080
+    type: ClusterIP
     annotations:
       tailscale.com/expose: "true"
       tailscale.com/hostname: longhorn
