@@ -6,6 +6,9 @@ spec:
   replicas: 4
   template:
     spec:
+      containers:
+        - name: moadong
+          image: moadong/moadong-release
       imagePullSecrets:
         - name: moadong-release
       topologySpreadConstraints:

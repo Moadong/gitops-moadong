@@ -4,3 +4,8 @@ metadata:
   name: moadong
 spec:
   replicas: 1
+  template:
+    spec:
+      containers:
+        - name: moadong
+          image: moadong/moadong-dev
