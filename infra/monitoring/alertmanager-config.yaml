@@ -50,12 +50,12 @@ spec:
           title: '[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}'
           message: |-
             {{ range .Alerts -}}
-            **Severity**: `{{ .Labels.severity | default "unknown" }}`
-            **Namespace**: `{{ .Labels.namespace | default "-" }}`
+            **Severity**: `{{ if .Labels.severity }}{{ .Labels.severity }}{{ else }}unknown{{ end }}`
+            **Namespace**: `{{ if .Labels.namespace }}{{ .Labels.namespace }}{{ else }}-{{ end }}`
             {{- if .Labels.pod }}
             **Pod**: `{{ .Labels.pod }}`
             {{- end }}
-            **Summary**: {{ .Annotations.summary | default .Annotations.description | default "No description" }}
+            **Summary**: {{ if .Annotations.summary }}{{ .Annotations.summary }}{{ else if .Annotations.description }}{{ .Annotations.description }}{{ else }}No description{{ end }}
             {{- if and .Annotations.summary .Annotations.description }}
             **Detail**: {{ .Annotations.description }}
             {{- end }}
