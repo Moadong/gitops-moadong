@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: https://github.com/Moadong/gitops-moadong.git
     targetRevision: HEAD
-    path: infra/argocd/v3.5.12
+    path: infra/argocd/v3.6.6
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
