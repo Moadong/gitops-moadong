@@ -1,0 +1,63 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: discord-alerts
+  namespace: monitoring
+spec:
+  route:
+    groupBy: ['alertname', 'namespace', 'severity']
+    groupWait: 30s
+    groupInterval: 5m
+    repeatInterval: 4h
+    receiver: 'null'
+    routes:
+      - receiver: discord
+        matchers:
+          - name: severity
+            value: critical
+            matchType: '='
+        groupWait: 10s
+        repeatInterval: 1h
+        continue: false
+      - receiver: discord
+        matchers:
+          - name: severity
+            value: warning
+            matchType: '='
+        groupWait: 30s
+        repeatInterval: 4h
+        continue: false
+  inhibitRules:
+    - sourceMatch:
+        - name: severity
+          value: critical
+          matchType: '='
+      targetMatch:
+        - name: severity
+          value: 'warning|info'
+          matchType: '=~'
+      equal:
+        - namespace
+        - alertname
+  receivers:
+    - name: 'null'
+    - name: discord
+      discordConfigs:
+        - apiURL:
+            name: alertmanager-discord
+            key: webhook-url
+          sendResolved: true
+          title: '[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}'
+          message: |-
+            {{ range .Alerts -}}
+            **Severity**: `{{ .Labels.severity | default "unknown" }}`
+            **Namespace**: `{{ .Labels.namespace | default "-" }}`
+            {{- if .Labels.pod }}
+            **Pod**: `{{ .Labels.pod }}`
+            {{- end }}
+            **Summary**: {{ .Annotations.summary | default .Annotations.description | default "No description" }}
+            {{- if and .Annotations.summary .Annotations.description }}
+            **Detail**: {{ .Annotations.description }}
+            {{- end }}
+
+            {{ end }}
