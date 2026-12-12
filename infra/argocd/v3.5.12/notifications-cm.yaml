@@ -1,0 +1,201 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+data:
+  service.webhook.discord-dev: |
+    url: $DISCORD_WEBHOOK_URL_DEV
+    headers:
+      - name: Content-Type
+        value: application/json
+  service.webhook.discord-prod: |
+    url: $DISCORD_WEBHOOK_URL_PROD
+    headers:
+      - name: Content-Type
+        value: application/json
+  template.app-sync-succeeded: |
+    webhook:
+      discord-dev:
+        method: POST
+        body: |
+          {
+            "username": "ArgoCD 알림",
+            "avatar_url": "https://argo-cd.readthedocs.io/en/stable/assets/logo.png",
+            "embeds": [{
+              "title": "✅ DEV 배포 완료 - {{.app.metadata.name}}",
+              "description": "**{{.app.metadata.name}}** 애플리케이션이 성공적으로 동기화되었습니다.",
+              "color": 5763719,
+              "fields": [
+                { "name": "환경",      "value": "Development",     "inline": true },
+                { "name": "브랜치",    "value": "`{{.app.spec.source.targetRevision}}`", "inline": true },
+                { "name": "프로젝트",   "value": "{{.app.spec.project}}", "inline": true },
+                { "name": "네임스페이스", "value": "{{.app.spec.destination.namespace}}", "inline": true },
+                { "name": "커밋 (Diff)", "value": "[`{{.app.status.sync.revision | trunc 8}}`]({{.app.spec.source.repoURL | trimSuffix ".git"}}/commit/{{.app.status.sync.revision}})", "inline": true },
+                { "name": "상태",      "value": "{{.app.status.sync.status}} / {{.app.status.health.status}}", "inline": true },
+                { 
+                  "name": "사용 이미지",
+                  "value": "{{if .app.status.summary.images}}{{range .app.status.summary.images}}- {{.}}\n{{end}}{{else}}변경 없음{{end}}",
+                  "inline": false 
+                }
+              ],
+              "footer": { "text": "ArgoCD • {{now | date "2006-01-02 15:04 KST"}}" },
+              "timestamp": "{{now | date "2006-01-02T15:04:05Z"}}"
+            }]
+          }
+      discord-prod:
+        method: POST
+        body: |
+          {
+            "username": "ArgoCD 알림",
+            "avatar_url": "https://argo-cd.readthedocs.io/en/stable/assets/logo.png",
+            "embeds": [{
+              "title": "🚀 PROD 배포 완료 - {{.app.metadata.name}}",
+              "description": "프로덕션 환경 **{{.app.metadata.name}}** 배포가 정상 완료되었습니다.",
+              "color": 5763719,
+              "fields": [
+                { "name": "환경",      "value": "Production",      "inline": true },
+                { "name": "브랜치",    "value": "`{{.app.spec.source.targetRevision}}`", "inline": true },
+                { "name": "프로젝트",   "value": "{{.app.spec.project}}", "inline": true },
+                { "name": "네임스페이스", "value": "{{.app.spec.destination.namespace}}", "inline": true },
+                { "name": "커밋 (Diff)", "value": "[`{{.app.status.sync.revision | trunc 8}}`]({{.app.spec.source.repoURL | trimSuffix ".git"}}/commit/{{.app.status.sync.revision}})", "inline": true },
+                { "name": "상태",      "value": "{{.app.status.sync.status}} / {{.app.status.health.status}}", "inline": true },
+                { 
+                  "name": "사용 이미지",
+                  "value": "{{if .app.status.summary.images}}{{range .app.status.summary.images}}- {{. | trunc 60}}\n{{end}}{{else}}변경 없음{{end}}",
+                  "inline": false 
+                }
+              ],
+              "footer": { "text": "ArgoCD • {{now | date "2006-01-02 15:04 KST"}}" },
+              "timestamp": "{{now | date "2006-01-02T15:04:05Z"}}"
+            }]
+          }
+  template.app-sync-failed: |
+    webhook:
+      discord-dev:
+        method: POST
+        body: |
+          {
+            "username": "ArgoCD 알림",
+            "avatar_url": "https://argo-cd.readthedocs.io/en/stable/assets/logo.png",
+            "embeds": [{
+              "title": "❌ DEV 배포 실패 - {{.app.metadata.name}}",
+              "description": "**{{.app.metadata.name}}** 동기화에 실패했습니다.\n즉시 확인 바랍니다.",
+              "color": 15548997,
+              "fields": [
+                { "name": "환경",      "value": "Development",     "inline": true },
+                { "name": "브랜치",    "value": "`{{.app.spec.source.targetRevision}}`", "inline": true },
+                { "name": "프로젝트",   "value": "{{.app.spec.project}}", "inline": true },
+                { "name": "상태",      "value": "{{.app.status.sync.status}}", "inline": true },
+                { "name": "커밋 (Link)", "value": "[`{{.app.status.sync.revision | trunc 8}}`]({{.app.spec.source.repoURL | trimSuffix ".git"}}/commit/{{.app.status.sync.revision}})", "inline": true },
+                { 
+                  "name": "에러 메시지",
+                  "value": "{{.app.status.operationState.message | default "상세 에러는 ArgoCD UI에서 확인" | trunc 200}}",
+                  "inline": false 
+                },
+                { 
+                  "name": "사용 이미지",
+                  "value": "{{if .app.status.summary.images}}{{range .app.status.summary.images}}- {{.}}\n{{end}}{{else}}없음{{end}}",
+                  "inline": false 
+                }
+              ],
+              "footer": { "text": "ArgoCD • {{now | date "2006-01-02 15:04 KST"}}" },
+              "timestamp": "{{now | date "2006-01-02T15:04:05Z"}}"
+            }]
+          }
+      discord-prod:
+        method: POST
+        body: |
+          {
+            "username": "ArgoCD 알림",
+            "avatar_url": "https://argo-cd.readthedocs.io/en/stable/assets/logo.png",
+            "embeds": [{
+              "title": "🔥 PROD 배포 실패 - {{.app.metadata.name}}",
+              "description": "🚨 **프로덕션 환경** {{.app.metadata.name}} 배포 실패!",
+              "color": 15548997,
+              "fields": [
+                { "name": "환경",      "value": "Production",      "inline": true },
+                { "name": "브랜치",    "value": "`{{.app.spec.source.targetRevision}}`", "inline": true },
+                { "name": "프로젝트",   "value": "{{.app.spec.project}}", "inline": true },
+                { "name": "상태",      "value": "{{.app.status.sync.status}}", "inline": true },
+                { "name": "커밋 (Link)", "value": "[`{{.app.status.sync.revision | trunc 8}}`]({{.app.spec.source.repoURL | trimSuffix ".git"}}/commit/{{.app.status.sync.revision}})", "inline": true },
+                { 
+                  "name": "에러 메시지",
+                  "value": "{{.app.status.operationState.message | default "UI에서 자세히 확인해주세요" | trunc 200}}",
+                  "inline": false 
+                },
+                { 
+                  "name": "사용 이미지",
+                  "value": "{{if .app.status.summary.images}}{{range .app.status.summary.images}}- {{.}}\n{{end}}{{else}}없음{{end}}",
+                  "inline": false 
+                }
+              ],
+              "footer": { "text": "ArgoCD • {{now | date "2006-01-02 15:04 KST"}}" },
+              "timestamp": "{{now | date "2006-01-02T15:04:05Z"}}"
+            }]
+          }
+  template.app-health-degraded: |
+    webhook:
+      discord-dev:
+        method: POST
+        body: |
+          {
+            "username": "ArgoCD 알림",
+            "avatar_url": "https://argo-cd.readthedocs.io/en/stable/assets/logo.png",
+            "embeds": [{
+              "title": "⚠️ DEV 상태 이상 (Degraded) - {{.app.metadata.name}}",
+              "description": "**{{.app.metadata.name}}** 애플리케이션의 헬스 상태가 좋지 않습니다.",
+              "color": 16738657,
+              "fields": [
+                { "name": "환경",      "value": "Development",     "inline": true },
+                { "name": "브랜치",    "value": "`{{.app.spec.source.targetRevision}}`", "inline": true },
+                { "name": "프로젝트",   "value": "{{.app.spec.project}}", "inline": true },
+                { "name": "상태 (Sync/Health)", "value": "{{.app.status.sync.status}} / {{.app.status.health.status}}", "inline": true },
+                { "name": "커밋 (Link)", "value": "[`{{.app.status.sync.revision | trunc 8}}`]({{.app.spec.source.repoURL | trimSuffix ".git"}}/commit/{{.app.status.sync.revision}})", "inline": true },
+                { 
+                  "name": "에러 메시지",
+                  "value": "{{.app.status.health.message | default "상세 내용은 ArgoCD UI에서 확인" | trunc 200}}",
+                  "inline": false 
+                }
+              ],
+              "footer": { "text": "ArgoCD • {{now | date "2006-01-02 15:04 KST"}}" },
+              "timestamp": "{{now | date "2006-01-02T15:04:05Z"}}"
+            }]
+          }
+      discord-prod:
+        method: POST
+        body: |
+          {
+            "username": "ArgoCD 알림",
+            "avatar_url": "https://argo-cd.readthedocs.io/en/stable/assets/logo.png",
+            "embeds": [{
+              "title": "🚨 PROD 상태 이상 (Degraded) - {{.app.metadata.name}}",
+              "description": "프로덕션 환경 **{{.app.metadata.name}}** 서비스 상태가 위험합니다!",
+              "color": 16711680,
+              "fields": [
+                { "name": "환경",      "value": "Production",      "inline": true },
+                { "name": "브랜치",    "value": "`{{.app.spec.source.targetRevision}}`", "inline": true },
+                { "name": "프로젝트",   "value": "{{.app.spec.project}}", "inline": true },
+                { "name": "상태 (Sync/Health)", "value": "{{.app.status.sync.status}} / {{.app.status.health.status}}", "inline": true },
+                { "name": "커밋 (Link)", "value": "[`{{.app.status.sync.revision | trunc 8}}`]({{.app.spec.source.repoURL | trimSuffix ".git"}}/commit/{{.app.status.sync.revision}})", "inline": true },
+                { 
+                  "name": "에러 메시지",
+                  "value": "{{.app.status.health.message | default "UI에서 자세히 확인해주세요" | trunc 200}}",
+                  "inline": false 
+                }
+              ],
+              "footer": { "text": "ArgoCD • {{now | date "2006-01-02 15:04 KST"}}" },
+              "timestamp": "{{now | date "2006-01-02T15:04:05Z"}}"
+            }]
+          }
+  trigger.on-sync-succeeded: |-
+    - description: Application sync succeeded
+      send: [app-sync-succeeded]
+      when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded']
+  trigger.on-sync-failed: |-
+    - description: Application sync failed
+      send: [app-sync-failed]
+      when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+  trigger.on-health-degraded: |-
+    - description: Application health state is degraded
+      send: [app-health-degraded]
+      when: app.status.health.status == 'Degraded'
