@@ -8,11 +8,11 @@ metadata:
 spec:
   tls:
     - hosts:
-        - "zepelown.shop"
-        - "*.zepelown.shop"
+        - "zepelown.store"
+        - "*.zepelown.store"
       secretName: zepelown-shop-tls-secret
   rules:
-    - host: "zepelown.shop"
+    - host: "zepelown.store"
       http:
         paths:
           - path: /
@@ -22,7 +22,7 @@ spec:
                 name: moadong-service
                 port:
                   number: 8080
-    - host: "*.zepelown.shop"
+    - host: "*.zepelown.store"
       http:
         paths:
           - path: /

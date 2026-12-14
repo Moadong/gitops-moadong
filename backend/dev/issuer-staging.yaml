@@ -17,5 +17,5 @@ spec:
               key: api-token
         selector:
           dnsZones:
-            - "zepelown.shop"
-            - "*.zepelown.shop"
+            - "zepelown.store"
+            - "*.zepelown.store"
