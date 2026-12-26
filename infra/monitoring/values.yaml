@@ -48,6 +48,8 @@ alertmanager:
               storage: 5Gi
           storageClassName: longhorn
 grafana:
+  deploymentStrategy:
+    type: Recreate
   admin:
     existingSecret: "grafana-admin-credentials"
     userKey: GRAFANA_ADMIN_USER
