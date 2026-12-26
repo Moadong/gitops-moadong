@@ -32,6 +32,12 @@ alertmanager:
       type: None
     secrets:
       - healthchecks
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
     storage:
       volumeClaimTemplate:
         spec:
@@ -61,6 +67,19 @@ grafana:
     annotations:
       tailscale.com/expose: "true"
       tailscale.com/hostname: grafana
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 768Mi
+  sidecar:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
 prometheus:
   service:
     type: ClusterIP
@@ -76,6 +95,12 @@ prometheus:
     retention: 60d
     retentionSize: 22GB
     walCompression: true
+    resources:
+      requests:
+        cpu: 200m
+        memory: 1536Mi
+      limits:
+        memory: 3584Mi
     storageSpec:
       volumeClaimTemplate:
         spec:
@@ -86,6 +111,12 @@ prometheus:
               storage: 30Gi
           storageClassName: longhorn
 prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
   prometheus:
     monitor:
       relabelings:
@@ -101,3 +132,19 @@ kubeScheduler:
   enabled: false
 kubeProxy:
   enabled: false
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
