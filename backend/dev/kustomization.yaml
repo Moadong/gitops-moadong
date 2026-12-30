@@ -23,4 +23,4 @@ patches:
 images:
 - name: moadong/moadong-dev
   newName: moadong/moadong-dev
-  newTag: 4a950a7
+  newTag: 62cfebc
