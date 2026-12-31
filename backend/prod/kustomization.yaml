@@ -26,4 +26,4 @@ patches:
 images:
 - name: moadong/moadong-release
   newName: moadong/moadong-release
-  newTag: v1.14.0
+  newTag: v1.15.0
