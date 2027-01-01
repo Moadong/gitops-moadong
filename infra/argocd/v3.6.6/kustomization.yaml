@@ -8,3 +8,10 @@ resources:
 patches:
   - path: argocd-tailscale-patch.yaml
   - path: notifications-cm.yaml
+  - patch: |-
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: argocd-notifications-secret
+        annotations:
+          argocd.argoproj.io/sync-options: Prune=false,Delete=false
