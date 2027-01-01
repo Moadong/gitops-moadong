@@ -1,0 +1,90 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: dns-argocd-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: moadong.dns
+      rules:
+        - alert: CoreDNSUpstreamUnhealthy
+          expr: |
+            sum by (namespace, pod, to) (
+              increase(coredns_proxy_healthcheck_failures_total{job="coredns",proxy_name="forward"}[2m])
+            ) >= 3
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: '외부 DNS {{ $labels.to }} 상태 확인 반복 실패'
+            description: '최근 2분간 {{ $value | humanize }}회 실패했습니다. 해당 파드의 네트워크와 보조 DNS 응답을 확인하세요.'
+        - alert: CoreDNSHighServfailRate
+          # Ignore occasional failures from search suffix expansion.
+          expr: |
+            (
+              sum by (namespace, pod) (rate(coredns_dns_responses_total{job="coredns",rcode="SERVFAIL"}[5m]))
+              / sum by (namespace, pod) (rate(coredns_dns_responses_total{job="coredns"}[5m]))
+            ) > 0.10
+            and
+            sum by (namespace, pod) (increase(coredns_dns_responses_total{job="coredns",rcode="SERVFAIL"}[5m])) >= 20
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: 'CoreDNS 응답 중 SERVFAIL 비율 {{ $value | humanizePercentage }}'
+            description: '최근 5분간 실패가 20건 이상이고 실패율이 10%를 초과했습니다. CoreDNS 로그와 외부 DNS 연결을 확인하세요.'
+        - alert: CoreDNSUnavailable
+          expr: (sum(up{job="coredns"}) or vector(0)) == 0
+          for: 2m
+          labels:
+            namespace: kube-system
+            severity: critical
+          annotations:
+            summary: CoreDNS 전체 메트릭 수집 중단
+            description: '2분간 응답한 수집 대상이 없습니다. kube-dns 엔드포인트와 실제 DNS 응답을 확인하세요.'
+    - name: moadong.argocd
+      rules:
+        - alert: ArgoCDSyncFailed
+          expr: |
+            max by (namespace, name, phase) (
+              argocd_app_info{job="argocd-metrics",phase=~"Failed|Error"}
+            ) == 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: 'Argo CD 동기화 실패 · {{ $labels.name }}'
+            description: '최근 동기화 결과가 {{ $labels.phase }}입니다. 앱의 동기화 기록과 실패한 리소스를 확인하세요.'
+        - alert: ArgoCDSyncUnknown
+          expr: |
+            max by (namespace, name) (
+              argocd_app_info{job="argocd-metrics",sync_status="Unknown",phase!~"Failed|Error"}
+            ) == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: 'Argo CD 동기화 상태 확인 불가 · {{ $labels.name }}'
+            description: 'Unknown 상태가 5분 지속됐습니다. 앱의 Conditions에서 ComparisonError, 저장소 접근 및 매니페스트 생성 오류를 확인하세요.'
+        - alert: ArgoCDOutOfSync
+          expr: |
+            max by (namespace, name) (
+              argocd_app_info{job="argocd-metrics",sync_status="OutOfSync",phase!~"Failed|Error"}
+            ) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'Argo CD 설정 불일치 · {{ $labels.name }}'
+            description: '15분 이상 OutOfSync 상태입니다. 앱의 Diff와 자동 동기화 설정을 확인하세요.'
+        - alert: ArgoCDAppMetricsMissing
+          expr: absent(argocd_app_info{job="argocd-metrics"})
+          for: 5m
+          labels:
+            namespace: argocd
+            severity: warning
+          annotations:
+            summary: Argo CD 앱 상태 수집 중단
+            description: '5분간 앱 상태 지표가 없습니다. application-controller와 argocd-metrics 수집 상태를 확인하세요.'
