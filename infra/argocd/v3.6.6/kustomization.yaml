@@ -8,10 +8,10 @@ resources:
 patches:
   - path: argocd-tailscale-patch.yaml
   - path: notifications-cm.yaml
+  # Infisical creates this Secret. Exclude the bundled placeholder from GitOps.
   - patch: |-
+      $patch: delete
       apiVersion: v1
       kind: Secret
       metadata:
         name: argocd-notifications-secret
-        annotations:
-          argocd.argoproj.io/sync-options: Prune=false,Delete=false
